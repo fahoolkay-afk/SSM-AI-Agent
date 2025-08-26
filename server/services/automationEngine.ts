@@ -142,14 +142,14 @@ class AutomationEngine {
 
       // Update execution statistics
       const currentCount = workflow.executionCount || 0;
-      const currentSuccessRate = workflow.successRate || 0;
+      const currentSuccessRate = Number(workflow.successRate) || 0;
       const newSuccessRate = executionSuccess 
         ? ((currentSuccessRate * currentCount) + 100) / (currentCount + 1)
         : ((currentSuccessRate * currentCount) + 0) / (currentCount + 1);
 
       await storage.updateAutomationWorkflow(workflow.id, {
         executionCount: currentCount + 1,
-        successRate: Math.round(newSuccessRate * 100) / 100,
+        successRate: (Math.round(newSuccessRate * 100) / 100).toString(),
         lastExecuted: new Date()
       });
 
@@ -192,12 +192,12 @@ class AutomationEngine {
       platform: params.platform || 'linkedin',
       campaignTheme: params.campaignTheme,
       keyMessage: params.keyMessage,
-      userId: workflow.userId
+      userId: workflow.userId || undefined
     });
 
     // Save generated content
     await storage.createContent({
-      userId: workflow.userId,
+      userId: workflow.userId || undefined,
       platform: params.platform || 'linkedin',
       contentType: params.contentType || 'Social Media Post',
       body: generatedContent.body,

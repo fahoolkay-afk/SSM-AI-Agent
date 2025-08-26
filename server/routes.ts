@@ -308,7 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           break;
         case 'update_analytics':
           // Update performance analytics
-          await performanceAnalytics.updateMetrics(campaignId, data);
+          await performanceAnalytics.updateMetrics(campaignId, 'campaign', data.platform || 'unknown', data);
           broadcast({
             type: 'analytics_updated',
             data: { campaignId, metrics: data }

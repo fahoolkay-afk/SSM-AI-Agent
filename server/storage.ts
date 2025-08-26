@@ -99,7 +99,7 @@ export class DatabaseStorage implements IStorage {
         target: users.id,
         set: {
           ...userData,
-          updatedAt: new Date(),
+          updatedAt: sql`now()`,
         },
       })
       .returning();
@@ -121,14 +121,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCampaign(campaign: InsertCampaign): Promise<Campaign> {
-    const [newCampaign] = await db.insert(campaigns).values(campaign).returning();
+    const [newCampaign] = await db.insert(campaigns).values([campaign]).returning();
     return newCampaign;
   }
 
   async updateCampaign(id: string, updates: Partial<InsertCampaign>): Promise<Campaign> {
     const [updatedCampaign] = await db
       .update(campaigns)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...updates, updatedAt: sql`now()` })
       .where(eq(campaigns.id, id))
       .returning();
     return updatedCampaign;
@@ -159,14 +159,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createContent(contentData: InsertContent): Promise<Content> {
-    const [newContent] = await db.insert(content).values(contentData).returning();
+    const [newContent] = await db.insert(content).values([contentData]).returning();
     return newContent;
   }
 
   async updateContent(id: string, updates: Partial<InsertContent>): Promise<Content> {
     const [updatedContent] = await db
       .update(content)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...updates, updatedAt: sql`now()` })
       .where(eq(content.id, id))
       .returning();
     return updatedContent;
@@ -193,14 +193,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createABTest(abTestData: InsertABTest): Promise<ABTest> {
-    const [newABTest] = await db.insert(abTests).values(abTestData).returning();
+    const [newABTest] = await db.insert(abTests).values([abTestData]).returning();
     return newABTest;
   }
 
   async updateABTest(id: string, updates: Partial<InsertABTest>): Promise<ABTest> {
     const [updatedABTest] = await db
       .update(abTests)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...updates, updatedAt: sql`now()` })
       .where(eq(abTests.id, id))
       .returning();
     return updatedABTest;
@@ -221,14 +221,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAutomationWorkflow(workflowData: InsertAutomationWorkflow): Promise<AutomationWorkflow> {
-    const [newWorkflow] = await db.insert(automationWorkflows).values(workflowData).returning();
+    const [newWorkflow] = await db.insert(automationWorkflows).values([workflowData]).returning();
     return newWorkflow;
   }
 
   async updateAutomationWorkflow(id: string, updates: Partial<InsertAutomationWorkflow>): Promise<AutomationWorkflow> {
     const [updatedWorkflow] = await db
       .update(automationWorkflows)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...updates, updatedAt: sql`now()` })
       .where(eq(automationWorkflows.id, id))
       .returning();
     return updatedWorkflow;
@@ -236,27 +236,27 @@ export class DatabaseStorage implements IStorage {
 
   // Performance Analytics operations
   async getPerformanceAnalytics(entityType: string, entityId: string, startDate?: Date, endDate?: Date): Promise<PerformanceAnalytics[]> {
-    let query = db
-      .select()
-      .from(performanceAnalytics)
-      .where(and(eq(performanceAnalytics.entityType, entityType), eq(performanceAnalytics.entityId, entityId)));
+    let conditions = [
+      eq(performanceAnalytics.entityType, entityType as any),
+      eq(performanceAnalytics.entityId, entityId)
+    ];
 
     if (startDate && endDate) {
-      query = query.where(
-        and(
-          eq(performanceAnalytics.entityType, entityType),
-          eq(performanceAnalytics.entityId, entityId),
-          gte(performanceAnalytics.date, startDate),
-          lte(performanceAnalytics.date, endDate)
-        )
+      conditions.push(
+        gte(performanceAnalytics.date, startDate),
+        lte(performanceAnalytics.date, endDate)
       );
     }
 
-    return await query.orderBy(desc(performanceAnalytics.date));
+    return await db
+      .select()
+      .from(performanceAnalytics)
+      .where(and(...conditions))
+      .orderBy(desc(performanceAnalytics.date));
   }
 
   async createPerformanceAnalytics(analyticsData: InsertPerformanceAnalytics): Promise<PerformanceAnalytics> {
-    const [newAnalytics] = await db.insert(performanceAnalytics).values(analyticsData).returning();
+    const [newAnalytics] = await db.insert(performanceAnalytics).values([analyticsData]).returning();
     return newAnalytics;
   }
 
@@ -270,7 +270,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createResearchInsight(insightData: InsertResearchInsight): Promise<ResearchInsight> {
-    const [newInsight] = await db.insert(researchInsights).values(insightData).returning();
+    const [newInsight] = await db.insert(researchInsights).values([insightData]).returning();
     return newInsight;
   }
 
@@ -299,7 +299,7 @@ export class DatabaseStorage implements IStorage {
         target: [platformIntegrations.userId, platformIntegrations.platform],
         set: {
           ...integrationData,
-          updatedAt: new Date(),
+          updatedAt: sql`now()`,
         },
       })
       .returning();

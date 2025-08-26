@@ -93,13 +93,13 @@ export const abTests = pgTable("ab_tests", {
     clicks: number;
     conversions: number;
     ctr: number;
-  }>().default({}),
+  }>().default({ impressions: 0, clicks: 0, conversions: 0, ctr: 0 }),
   metricsB: jsonb("metrics_b").$type<{
     impressions: number;
     clicks: number;
     conversions: number;
     ctr: number;
-  }>().default({}),
+  }>().default({ impressions: 0, clicks: 0, conversions: 0, ctr: 0 }),
   winnerVariant: varchar("winner_variant", { enum: ["A", "B", "inconclusive"] }),
   significance: decimal("significance", { precision: 5, scale: 2 }),
   startDate: timestamp("start_date"),

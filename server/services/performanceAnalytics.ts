@@ -14,6 +14,7 @@ interface PerformanceMetrics {
   conversionRate?: number;
   cost?: number;
   revenue?: number;
+  [key: string]: number | undefined;
 }
 
 interface AnalyticsInsight {
@@ -76,8 +77,8 @@ class PerformanceAnalytics {
       const keyMetrics = ['impressions', 'clicks', 'engagements', 'conversions', 'ctr', 'conversionRate'];
       
       for (const metric of keyMetrics) {
-        const currentValue = currentAgg[metric] || 0;
-        const previousValue = previousAgg[metric] || 0;
+        const currentValue = (currentAgg as any)[metric] || 0;
+        const previousValue = (previousAgg as any)[metric] || 0;
         
         let percentageChange = 0;
         let trend: 'up' | 'down' | 'stable' = 'stable';
